@@ -51,7 +51,7 @@ pub fn main() !void {
 
     //strDup test
     const src = "dup test";
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa: std.heap.DebugAllocator(.{}) = .init;
     const allocator = gpa.allocator();
     defer _ = if (gpa.deinit() == .leak) std.debug.print("LEAKK\n", .{});
     const dup: []u8 = try zib.str.duplicate(allocator, src);

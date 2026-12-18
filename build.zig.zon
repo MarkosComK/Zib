@@ -1,0 +1,12 @@
+.{
+    .name = .zib,
+    .version = "0.1.0",
+    .fingerprint = 0xb1a4e40ed0bfd305,
+    .minimum_zig_version = "0.16.0",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "README.md",
+    },
+}

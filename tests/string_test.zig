@@ -95,7 +95,7 @@ test "String Function Tests" {
         // Error case with small buffer
         _ = try zib.str.copy(&small_buffer, "Hi");
         const concat_error = zib.str.concat(small_buffer[0..], " World");
-        printTestResult("{any:^14}", "concat_buffer_too_small  ", error.BufferTooSmall, concat_error, concat_error == error.BufferTooSmall);
+        printTestResult("{any}", "concat_buffer_too_small  ", error.BufferTooSmall, concat_error, concat_error == error.BufferTooSmall);
 
         try std.testing.expectEqualSlices(u8, "Hello World", normal_buffer[0..11]);
         try std.testing.expectError(error.BufferTooSmall, concat_error);

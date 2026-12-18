@@ -15,3 +15,6 @@ pub const char = @import("char/char.zig");
 pub const str = @import("string/string.zig");
 pub const math = @import("math/math.zig");
 pub const cast = @import("cast/cast.zig");
+pub const mem = @import("mem/mem.zig");
+pub const list = @import("list/list.zig");
+pub const file = @import("file/file.zig");

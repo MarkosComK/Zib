@@ -11,4 +11,13 @@
 //==============================================================================
 
 //cast------------------------------------------------------------------------//
+pub const Error = error{
+    BufferTooSmall,
+    InvalidCharacter,
+    Overflow,
+};
+
 pub const atoi = @import("atoi.zig").atoi;
+pub const itoa = @import("itoa.zig").itoa;
+pub const itoaAlloc = @import("itoa.zig").itoaAlloc;
+pub const parseInt = @import("parseInt.zig").parseInt;
