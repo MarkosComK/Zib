@@ -28,7 +28,8 @@ Second - well... its nice to say - Zig - that's it.
 
 ## Project Status
 
-❌ = Implemented and tested
+✅ = Implemented and tested
+❌ = Not implemented yet
 🚧 = In progress
 
 ### Character Functions
@@ -51,6 +52,13 @@ Second - well... its nice to say - Zig - that's it.
 - ✅ `str.contains` - Find substring
 - ✅ `str.duplicate` - Duplicate a string
 - ✅ `str.split` - String split by delimiter
+- ✅ `str.equal` - Byte-exact comparison (does not stop at 0x00/0xAA)
+- ✅ `str.order` - Lexicographic order (strcmp), usable as a sort comparator
+- ✅ `str.startsWith` - Check prefix
+- ✅ `str.endsWith` - Check suffix
+- ✅ `str.trim` - Trim a set of characters from both ends
+- ✅ `str.join` - Join strings with a separator
+- ✅ `str.duplicateZ` - Duplicate as a null-terminated string for C APIs
 
 ### Math Operations
 - ✅ `math.pow` - Power function
@@ -65,33 +73,38 @@ Second - well... its nice to say - Zig - that's it.
 - ❌ `math.lcm` - Least common multiple
 
 ### Memory Operations
-- ❌ `memSet` - Fill memory
-- ❌ `memCpy` - Copy memory
-- ❌ `memMove` - Move memory
-- ❌ `memCmp` - Compare memory
-- ❌ `memChr` - Find byte in memory
+- ✅ `mem.set` - Fill memory
+- ✅ `mem.copy` - Copy memory
+- ✅ `mem.move` - Move memory (overlap safe)
+- ✅ `mem.compare` - Compare memory
+- ✅ `mem.find` - Find byte in memory
 
 ### Cast Functions
 - ✅ `cast.atoi` - Convert ASCII to integer
-- ❌ `cast.itoa` - Convert integer to ASCII
+- ✅ `cast.itoa` - Convert any integer to ASCII (into a buffer)
+- ✅ `cast.itoaAlloc` - Same, into new memory
+- ✅ `cast.parseInt` - Strict string to integer with overflow detection
 
 ### List Operations
-- ❌ `list` - Generic list implementation
-- ❌ `list.new` - Create new list
-- ❌ `list.size` - Create new list
-- ❌ `list.add` - Add element
-- ❌ `list.remove` - Remove element
-- ❌ `list.clear` - Clear list
+- ✅ `list.List(T)` - Generic growable list
+- ✅ `list.new` - Create new list
+- ✅ `list.size` - Number of elements
+- ✅ `list.add` / `addSlice` / `insert` - Add elements
+- ✅ `list.remove` / `pop` - Remove elements
+- ✅ `list.clear` - Clear list
+- ✅ `list.toOwnedSlice` - Hand the elements to the caller
 
 ### File Operations
-- ❌ `getLine` - Get line from a file
-- ❌ `getFile` - Get entire file
+- ✅ `file.LineReader` / `getLine` - Get line from a file descriptor (get_next_line)
+- ✅ `file.getFile` - Get entire file
 
 ## Docs
 you can visit the docs here, but they're still in progress...
 [ZibDocs](https://markoscomk.github.io/Zib/).
 
 ## Building
+
+Requires Zig 0.16.
 
 ```bash
 # this will generate a static lib (libzib.a) using the zib build system
@@ -119,6 +132,19 @@ const zib = @import("zib");
 pub fn main() !void {
     // Example usage will be added as functions are implemented
 }
+```
+
+### Using Zib from another project
+
+```zig
+// build.zig.zon
+.dependencies = .{
+    .zib = .{ .path = "../Zib" },
+},
+
+// build.zig
+const zib = b.dependency("zib", .{ .target = target, .optimize = optimize }).module("zib");
+exe.root_module.addImport("zib", zib);
 ```
 
 ## Contributing

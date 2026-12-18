@@ -30,34 +30,32 @@ fn countWords(str: []const u8, delimiter: u8) usize {
     return words;
 }
 
+/// Split `str` on `delimiter`, skipping empty words ("a::b" gives "a", "b").
+/// Caller owns the outer slice and every word.
 pub fn split(allocator: std.mem.Allocator, str: []const u8, delimiter: u8) ![][]u8 {
-    if (length(str) == 0) return Error.EmptyString;
+    const len = length(str);
+    if (len == 0) return Error.EmptyString;
 
-    const words: usize = countWords(str, delimiter);
+    const words: usize = countWords(str[0..len], delimiter);
     const res: [][]u8 = try allocator.alloc([]u8, words);
-    var start: usize = 0;
-    var end: usize = 0;
-    var copy: bool = false;
-    var in_word: bool = false;
-    var word: usize = 0;
-    for (str, 0..) |char, i| {
-        if (char == delimiter) {
-            if (in_word) {
-                end = i;
-                copy = true;
-            }
-            in_word = false;
-        } else if (!in_word) {
-            in_word = true;
-            start = i;
+    var done: usize = 0;
+    errdefer {
+        for (res[0..done]) |word| allocator.free(word);
+        allocator.free(res);
+    }
+
+    var i: usize = 0;
+    while (i < len) {
+        if (str[i] == delimiter) {
+            i += 1;
+            continue;
         }
-        if (copy) {
-            res[word] = try duplicate(allocator, str[start..end]);
-            word += 1;
-            start = end + 1;
-            end = start;
-            copy = false;
-        }
+        const start = i;
+        while (i < len and str[i] != delimiter) i += 1;
+        // The last word used to be dropped when the string did not end
+        // with the delimiter; copying at the end of each word fixes that.
+        res[done] = try duplicate(allocator, str[start..i]);
+        done += 1;
     }
     return res;
 }

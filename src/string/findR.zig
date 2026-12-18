@@ -12,10 +12,13 @@
 
 const length = @import("length.zig").length;
 
+/// Index of the last `chr` in `str`, or null.
 pub fn findR(str: []const u8, chr: u8) ?usize {
-    var i: usize = length(str) - 1;
-
-    while (i >= 0) : (i -= 1) {
+    // Count down from length so an empty string or a miss never underflows
+    // (`i >= 0` is always true for a usize).
+    var i: usize = length(str);
+    while (i > 0) {
+        i -= 1;
         if (str[i] == chr) {
             return (i);
         }

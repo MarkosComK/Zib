@@ -19,42 +19,39 @@ pub fn build(b: *std.Build) void {
     // Set the optimization level for the build (e.g., Debug or Release).
     const optimize = b.standardOptimizeOption(.{});
 
-    // Add a static library named "zib".
-    const lib = b.addStaticLibrary(.{
-        .name = "zib", // Name of the library
-        .root_source_file = b.path("src/libzib.zig"), // Path to the source file for the library
-        .target = target, // Target platform settings
-        .optimize = optimize, // Optimization settings
-    });
-
-    // Install the generated library artifact to the output directory.
-    b.installArtifact(lib);
-
     // Add a module named "zib" that can be imported by other Zig files.
-    // aka. → @import("zib");
-    const zib_pkg = b.addModule("zib", .{
+    // aka. → @import("zib")
+    // Other projects get it through the package manager:
+    //   build.zig.zon → .dependencies = .{ .zib = .{ .path = "../Zib" } }
+    //   build.zig     → b.dependency("zib", .{}).module("zib")
+    const zib_mod = b.addModule("zib", .{
         .root_source_file = b.path("src/libzib.zig"),
         .target = target,
         .optimize = optimize,
     });
 
-    // Add an executable named "zibmain" at zig-out/bin/.
-    const exe = b.addExecutable(.{
-        .name = "zibmain", // Name of the executable
-        .root_source_file = b.path("src/main.zig"),
-        .target = target,
-        .optimize = optimize,
+    // Add a static library named "zib" (zig-out/lib/libzib.a).
+    // Since Zig 0.15 a library is built from a module instead of a source file.
+    const lib = b.addLibrary(.{
+        .name = "zib",
+        .linkage = .static,
+        .root_module = zib_mod,
     });
 
-    // Import the "zib" module into the root module of the executable.
-    // so you can use as @import("zib") → example in src/main.zig
-    exe.root_module.addImport("zib", zib_pkg);
+    // Install the generated library artifact to the output directory.
+    b.installArtifact(lib);
 
-    // Add a library path to find the static library during linking.
-    exe.addLibraryPath(b.path("zig-out/lib/"));
-
-    // Link the static library to the executable.
-    exe.linkLibrary(lib);
+    // Add an executable named "zibmain" at zig-out/bin/.
+    // It imports the module directly, so it does not need to link libzib.a.
+    const exe = b.addExecutable(.{
+        .name = "zibmain",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/main.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "zib", .module = zib_mod }},
+        }),
+    });
 
     // Install the generated executable artifact to the output directory.
     b.installArtifact(exe);
@@ -62,9 +59,14 @@ pub fn build(b: *std.Build) void {
     // Add a test configuration for running unit tests.
     // try: sh$ zig build test
     const main_tests = b.addTest(.{
-        .root_source_file = b.path("tests/main_test.zig"),
-        .target = target,
-        .optimize = optimize,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/main_test.zig"),
+            .target = target,
+            .optimize = optimize,
+            // file_test builds pipes with libc (implicit on macOS, needed on Linux).
+            .link_libc = true,
+            .imports = &.{.{ .name = "zib", .module = zib_mod }},
+        }),
     });
 
     // Create a run artifact for executing the tests.
@@ -72,10 +74,6 @@ pub fn build(b: *std.Build) void {
 
     // Define a step in the build process for running tests.
     const test_step = b.step("test", "Run library tests");
-
-    // Import the "zib" module into the root module of the test configuration.
-    // It's like a @import("zib") for the tests
-    main_tests.root_module.addImport("zib", zib_pkg);
 
     // Make this test step depend on running unit tests before it completes.
     test_step.dependOn(&run_unit_tests.step);

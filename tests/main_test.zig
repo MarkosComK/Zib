@@ -33,4 +33,10 @@ comptime {
     _ = @import("math_test.zig");
     _ = @import("string_test.zig");
     _ = @import("cast_test.zig");
+    _ = @import("fixes_test.zig");
+    _ = @import("string_extra_test.zig");
+    _ = @import("cast_extra_test.zig");
+    _ = @import("mem_test.zig");
+    _ = @import("list_test.zig");
+    _ = @import("file_test.zig");
 }
